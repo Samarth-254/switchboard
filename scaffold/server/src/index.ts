@@ -6,7 +6,10 @@ import { getRedis } from './redis.js';
 import { ensureIndexes } from './indexes.js';
 import { startWorker } from './outbox.js';
 import { webhookHandler } from './webhook.js';
+import { authRouter } from './auth.js';
+import { apiRouter } from './api.js';
 import { graderRouter } from './grader.js';
+import { attachWebSocket } from './ws.js';
 
 process.on('unhandledRejection', (reason) => {
   console.error('unhandledRejection:', reason);
@@ -21,7 +24,9 @@ app.post(
   webhookHandler,
 );
 
-app.use(express.json());
+app.use(express.json({ limit: '100kb' }));
+app.use('/auth', authRouter);
+app.use('/api', apiRouter);
 app.use('/__grader', graderRouter);
 
 app.get('/healthz', (_req, res) => {
@@ -46,6 +51,7 @@ server.listen(config.port, () => {
   const db = await getDb();
   await getRedis().ping();
   await ensureIndexes(db);
+  attachWebSocket(server, db);
   startWorker(db);
   ready = true;
   console.log('server ready');
