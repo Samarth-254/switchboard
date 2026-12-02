@@ -3,6 +3,7 @@ import type { Request, Response } from 'express';
 import { config } from './config.js';
 import { getDb } from './db.js';
 import { appendEvent, isDuplicateKeyError } from './events.js';
+import { applyStatus } from './outbox.js';
 
 const MAX_SKEW_SECONDS = 300;
 const SHA256_HEX_RE = /^[0-9a-fA-F]{64}$/;
@@ -96,6 +97,18 @@ export async function webhookHandler(req: Request, res: Response): Promise<void>
 
   if (!Object.hasOwn(config.pigeon.apiKeys, workspace)) {
     res.status(200).json({ ok: true });
+    return;
+  }
+
+  if (type === 'message.status') {
+    try {
+      const db = await getDb();
+      await applyStatus(db, workspace, data);
+      res.status(200).json({ ok: true });
+    } catch (err) {
+      console.error('webhook status processing error:', err);
+      res.status(500).json({ error: 'internal_error' });
+    }
     return;
   }
 

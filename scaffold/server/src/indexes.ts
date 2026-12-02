@@ -9,6 +9,14 @@ export async function ensureIndexes(db: Db): Promise<void> {
         partialFilterExpression: { pigeonMessageId: { $type: 'string' } },
       },
     ),
+    db.collection('messages').createIndex(
+      { workspace: 1, clientRef: 1 },
+      {
+        unique: true,
+        partialFilterExpression: { clientRef: { $type: 'string' } },
+      },
+    ),
+    db.collection('messages').createIndex({ direction: 1, rank: 1, nextAttemptAt: 1 }),
     db.collection('conversations').createIndex(
       { workspace: 1, contact: 1 },
       { unique: true },

@@ -4,6 +4,7 @@ import { config } from './config.js';
 import { getDb } from './db.js';
 import { getRedis } from './redis.js';
 import { ensureIndexes } from './indexes.js';
+import { startWorker } from './outbox.js';
 import { webhookHandler } from './webhook.js';
 import { graderRouter } from './grader.js';
 
@@ -45,6 +46,7 @@ server.listen(config.port, () => {
   const db = await getDb();
   await getRedis().ping();
   await ensureIndexes(db);
+  startWorker(db);
   ready = true;
   console.log('server ready');
 })().catch((err) => {
