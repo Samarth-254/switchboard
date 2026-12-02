@@ -5,6 +5,7 @@ export const COLLECTIONS = {
   conversations: 'conversations',
   events: 'events',
   counters: 'counters',
+  notes: 'notes',
 } as const;
 
 export function messagesCollection<T extends Document = Document>(db: Db): Collection<T> {
@@ -21,4 +22,8 @@ export function eventsCollection<T extends Document = Document>(db: Db): Collect
 
 export function countersCollection<T extends Document = Document>(db: Db): Collection<T> {
   return db.collection<T>(COLLECTIONS.counters);
+}
+
+export function notesCollection<T extends Document = Document>(db: Db): Collection<T> {
+  return db.collection<T>(COLLECTIONS.notes);
 }

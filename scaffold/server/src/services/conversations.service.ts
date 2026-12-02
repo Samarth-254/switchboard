@@ -6,6 +6,7 @@ import {
   countersCollection,
   eventsCollection,
   messagesCollection,
+  notesCollection,
 } from '../models/collections.js';
 import { getRedis } from '../redis.js';
 import { appendEvent, isDuplicateKeyError } from './events.service.js';
@@ -251,6 +252,7 @@ export async function resetWorkspaceData(db: Db): Promise<void> {
     conversationsCollection(db).deleteMany({}),
     eventsCollection(db).deleteMany({}),
     countersCollection(db).deleteMany({}),
+    notesCollection(db).deleteMany({}),
   ]);
 
   const redis = getRedis();

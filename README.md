@@ -1,6 +1,6 @@
 # Switchboard
 
-Switchboard is a multi-tenant messaging inbox backed by MongoDB and Redis. It receives signed inbound and status webhooks from Pigeon, delivers outbound replies through a leased rate-limited outbox, authenticates users via OIDC with PKCE, and streams live workspace events over WebSocket.
+Switchboard is a multi-tenant messaging inbox backed by MongoDB and Redis. It receives signed inbound and status webhooks from Pigeon, delivers outbound replies through a leased rate-limited outbox, authenticates users via OIDC with PKCE, streams live workspace events over WebSocket, and supports client-side end-to-end encrypted private notes ([PROTOCOL.md](PROTOCOL.md)).
 
 ## Running from a Clean Clone
 
@@ -61,7 +61,7 @@ Login goes through the mock IdP (`GET /auth/login`). There are no passwords: the
 - Quick check: `npm run check`
 - Full check: `npm run check:full`
 - On Windows, `sh` must be on `PATH` (for example `C:\Program Files\Git\bin`).
-- Full check scored 75/75 on Linux (Codespaces) on commit 52cf3f0, and [FILL: result after the MVC refactor].
+- Full check scored 75/75 on Linux (Codespaces) on commit 52cf3f0. After the MVC refactor, the full check scored 75/75 on Linux (Codespaces) on commit 578aee5.
 
 ## Architecture
 
@@ -76,7 +76,7 @@ scaffold/server/src/
   redis.ts        ioredis connection helper
   routes/         URL and middleware wiring only (webhook, auth, api, grader, health)
   controllers/    HTTP request parsing, validation, service calls, and status/JSON responses
-  services/       Business logic, Mongo/Redis access, Pigeon client, outbox worker, and WebSocket drain
+  services/       Business logic, Mongo/Redis access, Pigeon client, outbox worker, notes, and WS drain
   models/         MongoDB collection getters and index definitions
   middleware/     Session, workspace membership, grader token, and JSON error handling
   lib/            Pure helpers (HMAC signature check, cookie parsing, status ranks and backoff)

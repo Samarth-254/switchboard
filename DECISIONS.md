@@ -6,11 +6,10 @@
 3. Status ranking (queued < sent < delivered/failed) and atomic claim/release/close/reopen.
 4. OIDC login (PKCE, state, nonce, JWKS verification), tenant isolation on every /api route and on the WebSocket upgrade.
 5. WebSocket: Mongo `events` is the only source of frames; Redis is only a wake-up poke, backed by a 2 s timer. Replay (`?after=N`) and live delivery share one code path.
-6. Minimal React UI and a layered backend (routes, controllers, services, models).
+6. React UI with conversation filters, end-to-end encrypted private notes (`PROTOCOL.md`), and a layered backend (routes, controllers, services, models).
 
 ## What I cut, and why
-- Search (Elasticsearch), billing (Paybox), encrypted notes: optional, and the checker scores failure handling, so I spent the time there.
-- UI polish: the UI works but is deliberately plain.
+- Search (Elasticsearch) and billing (Paybox): optional, and the checker scores failure handling, so I spent the time there.
 
 ## Decisions where the brief was silent
 - Mongo is the source of truth. Redis holds only rate-limit state, wake-ups, login state and sessions. Reason: Redis is not durable, so acknowledging a webhook before the Mongo write could lose messages.
@@ -26,10 +25,10 @@
 - `seq` is bumped just before the event insert. A crash can skip a number, and two concurrent writers could briefly show seq 42 before 41. The fix needs Mongo transactions, and the Docker Mongo is a single node.
 - Events are never pruned, so replay reads the full log.
 - Message history per conversation is capped at 500 and not paginated.
-- The React UI is minimal and has no tests.
+- The React UI has no automated tests.
 
 ## What I verified, and what I did not
 - On Linux (GitHub Codespaces), commit 52cf3f0 (flat file layout, before the MVC refactor): `npm run check:full` scored 75/75 (level 1 24/24, level 2 14/14, level 3 22/22, level 5 15/15).
 - On Windows, levels 2 and 3 cannot run, because the checker's kill step leaves the old node process alive and the restarted instance hits EADDRINUSE.
-- After the MVC refactor: [FILL: result of the Codespaces check:full on the refactor branch, with commit hash. If it was not run, write "not re-run".]
-- Unit tests: 14 passing. The React UI was typechecked and built, [FILL: and whether I tried it in a browser].
+- After the MVC refactor: `npm run check:full` on Linux (GitHub Codespaces), commit 578aee5 on the refactor branch: 75/75 (level 1 24/24, level 2 14/14, level 3 22/22, level 5 15/15). Encrypted private notes, UI polish, docs and ai-logs were added afterwards.
+- Unit tests: 14 passing. The React UI was typechecked, built, and verified in a browser (OIDC login as Asha Rao and saving an E2E encrypted note).

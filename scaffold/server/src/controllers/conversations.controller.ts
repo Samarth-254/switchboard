@@ -9,6 +9,7 @@ import {
   setConversationStatus,
 } from '../services/conversations.service.js';
 import { enqueueReply } from '../services/outbox.service.js';
+import { createNote, listNotes } from '../services/notes.service.js';
 
 export async function list(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
@@ -193,6 +194,61 @@ export async function reopen(
       return;
     }
     res.json({ ok: true });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function notes(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const workspace = res.locals.workspace as string;
+    const contact = req.params.contact;
+    const db = await getDb();
+    const items = await listNotes(db, workspace, contact);
+    res.json({ notes: items });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function addNote(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const workspace = res.locals.workspace as string;
+    const contact = req.params.contact;
+    const session = res.locals.session as Session;
+    const body = req.body as Record<string, unknown> | undefined;
+    const ciphertext = body?.ciphertext;
+    const iv = body?.iv;
+
+    if (
+      typeof ciphertext !== 'string' ||
+      ciphertext.length === 0 ||
+      ciphertext.length > 16000 ||
+      typeof iv !== 'string' ||
+      iv.length === 0 ||
+      iv.length > 64
+    ) {
+      res.status(400).json({ error: 'invalid_payload' });
+      return;
+    }
+
+    const db = await getDb();
+    const note = await createNote(db, {
+      workspace,
+      contact,
+      author: session.name || session.sub,
+      ciphertext,
+      iv,
+    });
+    res.status(201).json({ note });
   } catch (err) {
     next(err);
   }

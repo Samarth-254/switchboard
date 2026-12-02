@@ -3,6 +3,7 @@ import {
   conversationsCollection,
   eventsCollection,
   messagesCollection,
+  notesCollection,
 } from './collections.js';
 
 export async function ensureIndexes(db: Db): Promise<void> {
@@ -34,5 +35,6 @@ export async function ensureIndexes(db: Db): Promise<void> {
       { workspace: 1, sourceKey: 1 },
       { unique: true },
     ),
+    notesCollection(db).createIndex({ workspace: 1, contact: 1, createdAt: 1 }),
   ]);
 }

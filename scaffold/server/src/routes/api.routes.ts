@@ -1,9 +1,11 @@
 import { Router } from 'express';
 import {
+  addNote,
   claim,
   close,
   list,
   messages,
+  notes,
   release,
   reopen,
   reply,
@@ -23,3 +25,5 @@ apiRoutes.post('/conversations/:contact/claim', requireMember('query'), claim);
 apiRoutes.post('/conversations/:contact/release', requireMember('query'), release);
 apiRoutes.post('/conversations/:contact/close', requireMember('query'), close);
 apiRoutes.post('/conversations/:contact/reopen', requireMember('query'), reopen);
+apiRoutes.get('/conversations/:contact/notes', requireMember('query'), notes);
+apiRoutes.post('/conversations/:contact/notes', requireMember('query'), addNote);
