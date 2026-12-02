@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseCookies, pkceChallenge } from './auth.js';
+import { parseCookies } from '../lib/cookies.js';
+import { pkceChallenge } from '../services/auth.service.js';
 
 describe('auth helpers', () => {
   it('pkceChallenge matches RFC 7636 example', () => {

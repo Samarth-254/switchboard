@@ -1,5 +1,6 @@
 import type { Db } from 'mongodb';
-import { getRedis } from './redis.js';
+import { countersCollection, eventsCollection } from '../models/collections.js';
+import { getRedis } from '../redis.js';
 
 interface CounterDoc {
   _id: string;
@@ -16,7 +17,7 @@ export function isDuplicateKeyError(err: unknown): boolean {
 }
 
 export async function nextSeq(db: Db, workspace: string): Promise<number> {
-  const result = await db.collection<CounterDoc>('counters').findOneAndUpdate(
+  const result = await countersCollection<CounterDoc>(db).findOneAndUpdate(
     { _id: workspace },
     { $inc: { seq: 1 } },
     { upsert: true, returnDocument: 'after' },
@@ -33,7 +34,7 @@ export async function appendEvent(
   sourceKey: string,
   frame: Record<string, unknown>,
 ): Promise<void> {
-  const events = db.collection('events');
+  const events = eventsCollection(db);
   const existing = await events.findOne(
     { workspace, sourceKey },
     { projection: { _id: 1 } },

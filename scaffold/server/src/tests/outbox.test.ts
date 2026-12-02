@@ -1,11 +1,12 @@
 import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { MongoClient, type Db } from 'mongodb';
-import { config } from './config.js';
-import { ensureIndexes } from './indexes.js';
-import { applyStatus, backoffMs, enqueueReply, RANK } from './outbox.js';
-import { claimConversation } from './conversations.js';
-import { getRedis } from './redis.js';
+import { config } from '../config.js';
+import { backoffMs, RANK } from '../lib/ranks.js';
+import { ensureIndexes } from '../models/indexes.js';
+import { getRedis } from '../redis.js';
+import { claimConversation } from '../services/conversations.service.js';
+import { applyStatus, enqueueReply } from '../services/outbox.service.js';
 
 let client: MongoClient;
 let db: Db;

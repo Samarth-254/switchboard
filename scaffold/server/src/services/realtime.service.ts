@@ -1,8 +1,9 @@
 import type { Server } from 'node:http';
 import type { Db } from 'mongodb';
 import { WebSocket, WebSocketServer } from 'ws';
-import { loadSession } from './auth.js';
-import { getRedis } from './redis.js';
+import { countersCollection, eventsCollection } from '../models/collections.js';
+import { getRedis } from '../redis.js';
+import { loadSession } from './auth.service.js';
 
 interface ClientState {
   ws: WebSocket;
@@ -37,8 +38,7 @@ export function attachWebSocket(server: Server, db: Db): void {
       do {
         state.again = false;
         while (!state.closed && state.ws.readyState === WebSocket.OPEN) {
-          const events = await db
-            .collection<{ seq: number; frame: unknown }>('events')
+          const events = await eventsCollection<{ seq: number; frame: unknown }>(db)
             .find({ workspace: state.workspace, seq: { $gt: state.lastSeq } })
             .sort({ seq: 1 })
             .limit(200)
@@ -171,9 +171,10 @@ export function attachWebSocket(server: Server, db: Db): void {
       if (afterParam !== null && /^\d+$/.test(afterParam)) {
         initialSeq = Number(afterParam);
       } else {
-        const counter = await db
-          .collection<{ _id: string; seq: number }>('counters')
-          .findOne({ _id: workspace }, { projection: { seq: 1 } });
+        const counter = await countersCollection<{ _id: string; seq: number }>(db).findOne(
+          { _id: workspace },
+          { projection: { seq: 1 } },
+        );
         initialSeq = counter?.seq ?? 0;
       }
 

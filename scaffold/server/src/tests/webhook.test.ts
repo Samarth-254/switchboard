@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
-import { verifySignature } from './webhook.js';
+import { verifySignature } from '../lib/signature.js';
 
 const SECRET = 'whsec_test_secret';
 const BODY = Buffer.from(JSON.stringify({ id: 'evt_1', type: 'message.inbound' }), 'utf8');
