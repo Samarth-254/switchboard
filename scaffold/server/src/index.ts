@@ -1,17 +1,52 @@
-import express from 'express';
+import express, { type NextFunction, type Request, type Response } from 'express';
 import { createServer } from 'node:http';
 import { config } from './config.js';
+import { getDb } from './db.js';
+import { getRedis } from './redis.js';
+import { ensureIndexes } from './indexes.js';
+import { webhookHandler } from './webhook.js';
+import { graderRouter } from './grader.js';
+
+process.on('unhandledRejection', (reason) => {
+  console.error('unhandledRejection:', reason);
+});
 
 const app = express();
+let ready = false;
+
+app.post(
+  '/webhooks/pigeon',
+  express.raw({ type: '*/*', limit: '100kb' }),
+  webhookHandler,
+);
+
+app.use(express.json());
+app.use('/__grader', graderRouter);
 
 app.get('/healthz', (_req, res) => {
+  if (!ready) {
+    res.status(503).json({ ok: false });
+    return;
+  }
   res.json({ ok: true });
 });
 
-// Everything else is yours.
+app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+  console.error('request error:', err);
+  res.status(400).json({ error: 'bad_request' });
+});
 
-// A plain http server, so you can attach WebSockets to it.
 const server = createServer(app);
 server.listen(config.port, () => {
   console.log(`server on http://localhost:${config.port}`);
+});
+
+(async () => {
+  const db = await getDb();
+  await getRedis().ping();
+  await ensureIndexes(db);
+  ready = true;
+  console.log('server ready');
+})().catch((err) => {
+  console.error('startup failed:', err);
 });
